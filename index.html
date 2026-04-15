@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paediatric Phlebotomy for Foundation Doctors</title>
+    <style>
+        /* CSS Variables for Light/Dark Mode */
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --primary: #005eb8; /* NHS Blue */
+            --primary-hover: #004b93;
+            --secondary-text: #555555;
+            --border-color: #dddddd;
+            --danger-bg: #fdeaea;
+            --danger-border: #da291c;
+            --danger-text: #a11910;
+            --info-bg: #e8f4fd;
+            --info-border: #0072ce;
+            --info-text: #004b93;
+            --tldr-bg: #e6f8ec;
+            --tldr-border: #009639;
+            --tldr-text: #006b28;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --primary: #4da6ff;
+            --primary-hover: #3385ff;
+            --secondary-text: #aaaaaa;
+            --border-color: #333333;
+            --danger-bg: #4a1111;
+            --danger-border: #ff4d4d;
+            --danger-text: #ffb3b3;
+            --info-bg: #0b2a4a;
+            --info-border: #4da6ff;
+            --info-text: #b3d9ff;
+            --tldr-bg: #0b3d1f;
+            --tldr-border: #2eb85c;
+            --tldr-text: #99e6b3;
+        }
+
+        /* Global Styles */
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-left button {
+            background-color: transparent;
+            color: var(--primary);
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px 10px;
+            display: none; 
+        }
+        .nav-right button {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Typography */
+        h1 { font-size: 1.8rem; margin-bottom: 5px; color: var(--primary); }
+        h2 { font-size: 1.4rem; border-bottom: 2px solid var(--border-color); padding-bottom: 5px; margin-top: 30px; }
+        h3 { font-size: 1.2rem; margin-bottom: 10px; }
+        p.subtitle { color: var(--secondary-text); margin-top: 0; margin-bottom: 30px; }
+
+        /* Navigation Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        @media (min-width: 600px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+        .nav-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .nav-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        .nav-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        /* Page Content Styles */
+        .page-content { display: none; }
+        .active-page { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Callout Boxes */
+        .callout {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid;
+        }
+        .tldr {
+            background-color: var(--tldr-bg);
+            border-color: var(--tldr-border);
+            color: var(--tldr-text);
+        }
+        .tldr strong { color: var(--tldr-border); }
+        .warning {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger-text);
+        }
+        .tip {
+            background-color: var(--info-bg);
+            border-color: var(--info-border);
+            color: var(--info-text);
+        }
+
+        /* Responsive Images */
+        .responsive-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 15px 0;
+            display: block;
+        }
+
+        /* Video Embeds */
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; border: 0;
+        }
+        .video-fallback {
+            text-align: center;
+            margin-top: -10px;
+            font-size: 0.9rem;
+        }
+        .video-fallback a {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: var(--card-bg);
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+        th { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .text-center { text-align: center; }
+
+        /* Escalation Note */
+        .escalation-note {
+            text-align: center;
+            font-weight: bold;
+            color: var(--danger-border);
+            margin-top: 30px;
+            padding: 15px;
+            border: 2px dashed var(--danger-border);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-left">
+            <button id="backBtn" onclick="showPage('home')">← Back to Home</button>
+        </div>
+        <div class="nav-right">
+            <button onclick="toggleDarkMode()">🌓 Toggle Dark Mode</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div id="home" class="page-content active-page">
+            <h1>Paediatric Phlebotomy for Foundation Doctors</h1>
+            <p class="subtitle">Your quick-reference guide</p>
+
+            <div class="grid">
+                <div class="nav-card" onclick="showPage('page1')">
+                    <span class="nav-icon">👶</span> 1. Positioning & Distraction
+                </div>
+                <div class="nav-card" onclick="showPage('page2')">
+                    <span class="nav-icon">🩸</span> 2. Heel & Finger Pricks (CBG)
+                </div>
+                <div class="nav-card" onclick="showPage('page3')">
+                    <span class="nav-icon">💉</span> 3. IV Cannulation
+                </div>
+                <div class="nav-card" onclick="showPage('page4')">
+                    <span class="nav-icon">🩸</span> 4. Venepuncture (Bloods)
+                </div>
+                <div class="nav-card" onclick="showPage('page5')">
+                    <span class="nav-icon">🧪</span> 5. Paediatric Blood Bottles
+                </div>
+                <div class="nav-card" onclick="showPage('page6')">
+                    <span class="nav-icon">🧸</span> 6. Pain Relief & Analgesia
+                </div>
+            </div>
+        </div>
+
+        <div id="page1" class="page-content">
+            <h1>Positioning & Distraction</h1>
+            
+            <div class="callout tldr">
+                <strong>TL;DR Summary:</strong>
+                <ul>
+                    <li>Prepare the parents first to get them on your side.</li>
+                    <li>Infants: On the bed, parent cuddling.</li>
+                    <li>Toddlers: Straddling parent's lap, tummy-to-tummy.</li>
+                </ul>
+            </div>
+
+            <p>Explaining the procedure to parents ensures there are no surprises and gets them on your side. Always plan your distraction techniques and involve play therapists early if they are available.</p>
+
+            <h2>Infants (Under 1 year)</h2>
+            <ul>
+                <li>Position the baby safely on the bed.</li>
+                <li>Have the parent cuddle or pat them for reassurance.</li>
+                <li>Ensure you have a clear, unobstructed line of sight to the arm.</li>
+            </ul>
+
+            <h2>Toddlers & Pre-Schoolers</h2>
+            <ul>
+                <li>Sit the child on the parent's lap.</li>
+                <li>Use the <strong>"straddle" method</strong> (one leg on each side, facing tummy-to-tummy) or place both legs over one side of the parent's lap.</li>
+                <li>Instruct the parent to hold the child's arm securely and direct their attention elsewhere using a screen or toy.</li>
+            </ul>
+
+            <img src="Get your paediatric cannula in first time - IV cannulation top tips 2-0 screenshot.png" alt="Toddler straddle position on parent's lap" class="responsive-img">
+
+            <div class="callout tip">
+                <strong>💡 Pro-Tip:</strong><br>
+                Paediatric veins roll easily. Ask your assistant or the parent to provide countertraction from the other side of the limb to lock the vein completely in place.
+            </div>
+        </div>
+
+        <div id="page2" class="page-content">
+            <h1>Heel Pricks & Capillary Gases (CBG)</h1>
+
+            <div class="callout tldr">
+                <strong>TL;DR Summary:</strong>
+                <ul>
+                    <li>Warm the foot and use the sides (lateral/medial) of the heel.</li>
+                    <li>Never puncture the middle of the heel.</li>
+                    <li>Let gravity work; do NOT continually squeeze.</li>
+                </ul>
+            </div>
+
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/dx2Y4NeClA0" allowfullscreen></iframe>
+            </div>
+            <p class="video-fallback">
+                <a href="https://www.youtube.com/watch?v=dx2Y4NeClA0" target="_blank">⚠️ Video not playing? Tap here to open in YouTube</a>
+            </p>
+
+            <h2>Equipment & Prep</h2>
+            <p>Gather a lancet, capillary tube, chloraprep, cotton ball, and oral sucrose for analgesia. Position the foot at or below the level of the baby's body to rely on gravity.</p>
+
+            <h2>Site Selection</h2>
+            <p>Clean the <strong>lateral or medial aspect</strong> of the heel and allow it to dry completely.</p>
+            
+            <div class="callout warning">
+                <strong>🚨 CRITICAL WARNING:</strong><br>
+                Never puncture the middle of the heel. Doing so risks permanent damage to the plantar and calcaneal nerves.
+            </div>
+
+            <h2>The Technique</h2>
+            <ul>
+                <li>Puncture the skin and angle the capillary tube slightly so the blood flows continuously up the tube.</li>
+                <li>Tip the tube downwards if a large air bubble appears to remove it safely with gravity.</li>
+                <li>Gently pump the heel to allow time for capillary refill.</li>
+                <li>When walking to the gas machine, occlude one end with your finger so the blood doesn't drop out.</li>
+            </ul>
+
+            <div class="callout warning">
+                <strong>🚨 CRITICAL WARNING:</strong><br>
+                Do not continually squeeze the heel, as this will result in a haemolysed, rejected sample.
+            </div>
+        </div>
+
+        <div id="page3" class="page-content">
+            <h1>IV Cannulation</h1>
+
+            <div class="callout tldr">
+                <strong>TL;DR Summary:</strong>
+                <ul>
+                    <li>🟡 Yellow (24G) for infants. 🔵 Blue (22G) for older kids/contrast.</li>
+                    <li><strong>1mm Needle Gap:</strong> You must push slightly past the first flashback.</li>
+                    <li>Use the "Two Flashback" technique before threading.</li>
+                </ul>
+            </div>
+
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/vx3EPHEYFPI" allowfullscreen></iframe>
+            </div>
+            <p class="video-fallback">
+                <a href="https://www.youtube.com/watch?v=vx3EPHEYFPI" target="_blank">⚠️ Video not playing? Tap here to open in YouTube</a>
+            </p>
+
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/bu5zgfZFViY" allowfullscreen></iframe>
+            </div>
+            <p class="video-fallback">
+                <a href="https://www.youtube.com/watch?v=bu5zgfZFViY" target="_blank">⚠️ Video not playing? Tap here to open in YouTube</a>
+            </p>
+
+            <h2>Equipment & Sizing</h2>
+            <ul>
+                <li>🟡 <strong>Yellow (24G):</strong> For neonates and infants.</li>
+                <li>🔵 <strong>Blue (22G):</strong> For older children or if high-flow IV contrast is needed.</li>
+            </ul>
+
+            <h2>Anatomy of the Catheter (The 1mm Gap)</h2>
+            <p>The plastic catheter sheath <strong>does not</strong> extend all the way to the needle tip. There is a ~1mm gap between the sharp bevel of the needle and the start of the plastic tube. Always insert with the bevel facing UP.</p>
+
+            <h2>Vein Stabilization</h2>
+            <p>Paediatric veins roll easily. Use traction and countertraction to lock the vein in place before inserting the needle.</p>
+            <img src="IV Insertion Technique in Infants and Small Children 1-15 screenshot.png" alt="Traction and countertraction technique" class="responsive-img">
+
+            <h2>The "Two Flashback" Insertion Technique</h2>
+
+            <div style="margin-bottom: 20px;">
+                <strong>Step 1: Initial Entry</strong><br>
+                Insert the needle through the skin at a 15 to 25-degree angle.
+                <img src="IV Insertion Technique in Infants and Small Children 1-35 screenshot.png" alt="15 to 25 degree insertion angle" class="responsive-img">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <strong>Step 2: Drop the Angle</strong><br>
+                Once through the skin, immediately drop the angle so it is almost flat against the skin.
+                <img src="IV Insertion Technique in Infants and Small Children 2-0 screenshot.png" alt="Dropping the needle angle parallel to skin" class="responsive-img">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <strong>Step 3: The FIRST Flashback</strong><br>
+                Stop advancing as soon as you see blood in the chamber. <span style="color:var(--danger-border); font-weight:bold;">🚨 DO NOT advance the plastic catheter yet!</span> The needle tip is in the vein, but the plastic tubing is still outside the vessel wall.
+                <img src="IV Insertion Technique in Infants and Small Children 2-20 screenshot.png" alt="First flashback seen in chamber" class="responsive-img">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <strong>Step 4: The SECOND Flashback</strong><br>
+                Advance the entire unit just a tiny bit further (1 to 2 mm). Look for a sustained, continuous flow of blood. This confirms the plastic catheter tip has successfully passed through the vessel wall.
+                <img src="IV Insertion Technique in Infants and Small Children 2-44 screenshot.png" alt="Advancing 1 to 2mm for second flashback" class="responsive-img">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <strong>Step 5: Thread it</strong><br>
+                Using the push-off plate on the hub, gently slide the plastic catheter off the needle and fully into the vein using your index finger.
+                <img src="IV Insertion Technique in Infants and Small Children 3-9 screenshot.png" alt="Threading the catheter into the vein" class="responsive-img">
+            </div>
+
+            <div class="callout tip">
+                <strong>💡 Pro-Tip: Taping</strong><br>
+                Always put something underneath the hub to protect the fragile skin, and bandage the site so the cannula insertion point remains visible for regular assessment.
+            </div>
+
+            <div class="escalation-note">
+                🚨 Escalation Rule: Maximum of 2 attempts before escalating to a Paediatric Registrar.
+            </div>
+        </div>
+
+        <div id="page4" class="page-content">
+            <h1>Venepuncture (Taking Venous Bloods)</h1>
+
+            <div class="callout tldr">
+                <strong>TL;DR Summary:</strong>
+                <ul>
+                    <li>Apply numbing cream 45 mins prior if possible.</li>
+                    <li>Uncap all bottles before you start.</li>
+                    <li>Prioritise the most critical blood sample first.</li>
+                </ul>
+            </div>
+
+            <p>Taking venous blood in paediatrics requires excellent flow management. You can either use a butterfly needle to drip blood directly into the paediatric bottles (the "drip method") or draw it back gently into a syringe.</p>
+
+            <h2>Procedure Steps</h2>
+            <ul>
+                <li>Ensure Pain Relief (Ametop/EMLA) has been applied and given adequate time to work (See <a href="#" onclick="showPage('page6'); return false;" style="color:var(--primary);">Pain Relief</a> page).</li>
+                <li>Secure the child using the techniques from the Positioning page.</li>
+            </ul>
+
+            <img src="Get your paediatric cannula in first time - IV cannulation top tips 1-33 screenshot.png" alt="Holding the hand securely for venepuncture" class="responsive-img">
+
+            <ul>
+                <li>Have all bottles uncapped, in the correct order of draw, and within reach <strong>before</strong> you pierce the skin.</li>
+                <li>Master the technique of using a finger to pause blood flow at the hub when swapping bottles.</li>
+            </ul>
+
+            <div class="callout tip">
+                <strong>💡 Pro-Tip: Prioritize!</strong><br>
+                Get the most crucial samples (like the EDTA for FBC, or the blood gas) first before the blood flow slows down or clots.
+            </div>
+
+            <div class="escalation-note">
+                🚨 Escalation Rule: Maximum of 2 attempts before escalating to a Paediatric Registrar.
+            </div>
+        </div>
+
+        <div id="page5" class="page-content">
+            <h1>Paediatric Blood Bottles</h1>
+            <p>Standard draw volume for these paediatric micro-tubes is <strong>1.2ml</strong>.</p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cap Colour</th>
+                            <th>Bottle Type</th>
+                            <th>Key Tests</th>
+                            <th>Special Instructions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center" style="font-size: 1.5rem;">🟢<br><small>Green</small></td>
+                            <td><strong>Sodium Citrate</strong></td>
+                            <td>Coagulation / INR</td>
+                            <td style="color:var(--danger-border); font-weight:bold;">🚨 Must be filled EXACTLY to the line (not to below or above it).</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center" style="font-size: 1.5rem;">⚪<br><small>White</small></td>
+                            <td><strong>Serum</strong></td>
+                            <td>U&Es, LFTs, CRP, Drugs (Paracetamol/Gentamicin), Hormones</td>
+                            <td>Many of these general biochemistry analytes can <em>only</em> be measured on serum.</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center" style="font-size: 1.5rem;">🟠<br><small>Orange</small></td>
+                            <td><strong>Lithium Heparin</strong></td>
+                            <td>Carnitine, Acylcarnitine profile, Specialist Vitamins</td>
+                            <td>White cell enzymes require prior arrangement (bleep 1718), a special tube, and must reach the lab before noon (Mon-Thurs only).</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center" style="font-size: 1.5rem;">🔴<br><small>Red</small></td>
+                            <td><strong>EDTA</strong></td>
+                            <td>FBC, ESR, Sickle Cell, Group & Save, Ammonia</td>
+                            <td style="color:var(--danger-border); font-weight:bold;">🚨 For an FBC and ESR, you must either send two separate samples or ensure one EDTA tube is filled completely to the 1.2ml line.</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center" style="font-size: 1.5rem;">🟡<br><small>Yellow</small></td>
+                            <td><strong>Fluoride Oxalate</strong></td>
+                            <td>Glucose, Lactate</td>
+                            <td>Can be used for Blood or CSF.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="page6" class="page-content">
+            <h1>Pain Relief & Analgesia</h1>
+
+            <div class="callout tldr">
+                <strong>TL;DR Summary:</strong>
+                <ul>
+                    <li><strong>Under 1 Year:</strong> Oral Sucrose + Comfort feeding.</li>
+                    <li><strong>Over 1 Month:</strong> Ametop (Tetracaine) cream (takes 45 mins).</li>
+                    <li>Always check the allergy band before applying cream.</li>
+                </ul>
+            </div>
+
+            <p>Managing pain prevents the child from thrashing, stops veins from vasoconstricting due to stress, and drastically increases your first-time success rate.</p>
+
+            <h2>Neonates & Infants (Under 12 months)</h2>
+            <ul>
+                <li><strong>Oral Sucrose:</strong> Administer a few drops onto the infant's tongue or dip their dummy into the solution 1-2 minutes before painful procedures like heel pricks.</li>
+                <li><strong>Comfort Feeding:</strong> Breastfeeding or bottle-feeding during the procedure provides excellent natural analgesia.</li>
+            </ul>
+
+            <h2>Topical Anaesthetic Creams</h2>
+            <p>Apply to at least two potential sites and cover with a clear Tegaderm dressing.</p>
+            
+            <div class="callout warning">
+                <strong>🚨 CRITICAL RULE:</strong> Always physically check the allergy band. Ametop is an ester anaesthetic; EMLA is an amide anaesthetic.
+            </div>
+
+            <h3>1. Ametop (Tetracaine 4% Gel)</h3>
+            <ul>
+                <li><strong>Onset:</strong> 30–45 minutes.</li>
+                <li><strong>Age Range:</strong> Safe for infants <strong>over 1 month of age</strong>.</li>
+                <li><strong>Contraindications:</strong> Premature infants, infants under 1 month, broken skin, allergy to ester anaesthetics.</li>
+            </ul>
+            <div class="callout tip">
+                <strong>💡 Pro-Tip:</strong> Ametop frequently causes local erythema (redness) and vasodilation (makes veins bigger). Warn parents the redness is normal and not an allergy!
+            </div>
+
+            <h3>2. EMLA (Lidocaine 2.5% / Prilocaine 2.5%)</h3>
+            <ul>
+                <li><strong>Onset:</strong> About 60 minutes.</li>
+                <li><strong>Age Range:</strong> Safe for full-term neonates from birth (strict dose limits apply under 3 months).</li>
+                <li><strong>Contraindications:</strong> Premature infants, congenital methaemoglobinaemia, broken skin, allergy to amide anaesthetics.</li>
+            </ul>
+            <div class="callout warning">
+                <strong>🚨 Warning:</strong> EMLA causes local vasoconstriction, which can make tiny veins blanch and disappear. If the child has notoriously difficult veins, consider Ametop instead.
+            </div>
+
+            <h3>Cold Spray (Ethyl Chloride)</h3>
+            <p>Use for immediate numbing if you lack the 45 minutes for cream. Spray from a distance until a white frost appears, then quickly swab and insert. Warn the child about the loud hissing noise and cold sensation.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Check for saved dark mode preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // SPA Navigation Logic
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.remove('active-page');
+            });
+
+            // Show target page
+            document.getElementById(pageId).classList.add('active-page');
+
+            // Toggle Back Button visibility
+            const backBtn = document.getElementById('backBtn');
+            if (pageId === 'home') {
+                backBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'block';
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
